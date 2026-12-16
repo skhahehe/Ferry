@@ -1,0 +1,31 @@
+package app.ferry.net
+
+/** 256 short, easy-to-say words. Two of them make the 16-bit check shown on both phones. */
+internal val SAS_WORDS: Array<String> = arrayOf(
+    "anchor", "apple", "arbor", "arrow", "aspen", "atlas", "autumn", "badge", "bakery", "balcony",
+    "bamboo", "banjo", "barley", "basin", "basket", "beacon", "beach", "berry", "birch", "biscuit",
+    "blanket", "blossom", "boat", "bonfire", "border", "bottle", "boulder", "bramble", "breeze", "brick",
+    "bridge", "brook", "bucket", "butter", "button", "cabin", "cactus", "camel", "camera", "candle",
+    "canoe", "canyon", "cargo", "carpet", "carrot", "castle", "cedar", "chalk", "cherry", "chimney",
+    "cider", "circus", "citrus", "clover", "cobalt", "coconut", "comet", "compass", "copper", "coral",
+    "cotton", "cradle", "crane", "crayon", "creek", "cricket", "crystal", "cypress", "daisy", "dawn",
+    "delta", "desert", "diamond", "dolphin", "dove", "drum", "dune", "eagle", "easel", "echo",
+    "ember", "falcon", "feather", "fern", "ferry", "fiddle", "fig", "finch", "fjord", "flame",
+    "flute", "forest", "fossil", "fountain", "fox", "galaxy", "garden", "garnet", "geyser", "ginger",
+    "glacier", "globe", "goose", "granite", "grape", "gravel", "grove", "guitar", "harp", "harvest",
+    "hazel", "heron", "hickory", "hill", "honey", "horizon", "iceberg", "igloo", "indigo", "iris",
+    "island", "ivory", "jacket", "jade", "jasmine", "jelly", "jetty", "juniper", "kayak", "kettle",
+    "kiwi", "koala", "lagoon", "lake", "lantern", "lark", "lemon", "lily", "linen", "lotus",
+    "lyric", "magnet", "mango", "maple", "marble", "meadow", "melon", "meteor", "mint", "mitten",
+    "moon", "morning", "moss", "mountain", "muffin", "nectar", "needle", "nest", "oak", "oasis",
+    "ocean", "olive", "onyx", "opal", "orange", "orbit", "orchid", "otter", "owl", "paddle",
+    "palm", "panda", "paper", "parrot", "peach", "pearl", "pebble", "pecan", "pepper", "piano",
+    "pillow", "pine", "planet", "plum", "pocket", "pond", "poppy", "prairie", "puffin", "pumpkin",
+    "quail", "quartz", "quill", "rabbit", "radish", "rain", "raven", "reef", "ribbon", "river",
+    "robin", "rocket", "rose", "ruby", "saddle", "saffron", "sail", "salmon", "sandal", "sapphire",
+    "satin", "scarf", "seashell", "shadow", "shore", "silver", "sky", "sparrow", "spruce", "squash",
+    "star", "stone", "storm", "summit", "sunset", "swan", "teacup", "thistle", "thunder", "tiger",
+    "timber", "tomato", "topaz", "torch", "tulip", "tundra", "turtle", "umbrella", "valley", "velvet",
+    "violet", "volcano", "wagon", "walnut", "walrus", "water", "wave", "willow", "window", "winter",
+    "wren", "yarrow", "zebra", "zephyr", "harbour", "lighthouse",
+)

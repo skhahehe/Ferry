@@ -1,0 +1,4 @@
+# Precompile Ferry's own code on install so the first animations don't stutter
+# while the JIT warms up. Compose and AndroidX ship their own profiles.
+HSPLapp/ferry/**->**(**)**
+Lapp/ferry/**;
