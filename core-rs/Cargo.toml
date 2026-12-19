@@ -1,0 +1,50 @@
+[package]
+name = "ferry-core"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Ferry's engine for iPhone WhatsApp backups: make, unlock, archive and restore"
+publish = false
+
+[lib]
+name = "ferry_core"
+crate-type = ["lib", "cdylib", "staticlib"]
+
+[[bin]]
+name = "uniffi-bindgen"
+path = "src/bin/uniffi-bindgen.rs"
+required-features = ["bindgen"]
+
+[features]
+default = ["device"]
+# Talking to a connected iPhone (backup and restore). Off for pure file work and tests.
+device = ["dep:idevice", "dep:tokio"]
+bindgen = ["uniffi/cli"]
+
+[dependencies]
+uniffi = { version = "0.33", features = ["tokio"] }
+thiserror = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+plist = "1.8"
+rusqlite = { version = "0.37", features = ["bundled"] }
+tar = "0.4"
+tempfile = "3"
+hex = "0.4"
+base64 = "0.22"
+rand = "0.8"
+# RustCrypto, pinned to the 0.8/0.10 generation for stable, well-known APIs.
+aes = "0.8"
+cbc = { version = "0.1", features = ["alloc"] }
+aes-kw = { version = "0.2", features = ["alloc"] }
+pbkdf2 = { version = "0.12", features = ["hmac"] }
+sha1 = "0.10"
+sha2 = "0.10"
+# Pre-1.0 and changes between releases: pinned exactly on purpose.
+idevice = { version = "=0.1.68", default-features = false, features = ["ring", "usbmuxd", "mobilebackup2"], optional = true }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "fs"], optional = true }
+
+[profile.release]
+lto = true
+codegen-units = 1
+opt-level = 3
