@@ -38,7 +38,7 @@ pub fn wrap_key(kek: &[u8], key: &[u8]) -> Vec<u8> {
 
 /// Decrypts a whole buffer and strips PKCS#7 padding if present.
 pub fn decrypt_all(key: &[u8], data: &[u8]) -> Option<Vec<u8>> {
-    if data.len() % 16 != 0 || key.len() != 32 {
+    if !data.len().is_multiple_of(16) || key.len() != 32 {
         return None;
     }
     let mut out = data.to_vec();
@@ -137,7 +137,7 @@ impl<W: Write> EncryptWriter<W> {
 
     pub fn finish(mut self) -> io::Result<W> {
         let pad = 16 - (self.pending.len() % 16);
-        self.pending.extend(std::iter::repeat(pad as u8).take(pad));
+        self.pending.extend(std::iter::repeat_n(pad as u8, pad));
         self.flush_blocks()?;
         self.inner.flush()?;
         Ok(self.inner)

@@ -333,6 +333,12 @@ pub struct GraftReport {
     pub root_hash: String,
 }
 
+fn staged_path(target: &IosBackup, file_id: &str) -> PathBuf {
+    let mut p = target.content_path(file_id).into_os_string();
+    p.push(".ferry-new");
+    PathBuf::from(p)
+}
+
 /// Reads an archive folder's ferry.json.
 pub fn read_info(folder: &Path) -> Result<ArchiveInfo, FerryError> {
     let data = fs::read(folder.join("ferry.json")).map_err(|_| FerryError::NotFound { detail: "That folder isn't a Ferry iPhone backup.".into() })?;
@@ -404,7 +410,9 @@ pub fn graft(folder: &Path, target: &IosBackup, progress: &dyn Fn(u64, u64)) -> 
         }
 
         let meta = backup::parse_meta(&blob)?;
-        let dest = target.content_path(&fid);
+        // Written under a temporary name: the real name may belong to a file the backup
+        // still needs if this graft fails. Renamed into place only after every check passes.
+        let dest = staged_path(target, &fid);
         fs::create_dir_all(dest.parent().expect("content paths have a parent"))?;
         let mut hr = HashingReader { inner: &mut entry, hash: Sha256::new(), count: 0 };
         let new_blob = match target.keybag() {
@@ -441,11 +449,15 @@ pub fn graft(folder: &Path, target: &IosBackup, progress: &dyn Fn(u64, u64)) -> 
     if bad > 0 || written.len() != m.files.len() || actual_root != m.root_hash {
         drop(tx); // rolls back: the index is untouched
         for id in &new_ids {
-            let _ = fs::remove_file(target.content_path(id));
+            let _ = fs::remove_file(staged_path(target, id));
         }
         return Err(FerryError::Verification {
             detail: format!("{} of {} files didn't match their fingerprints, so nothing was changed.", bad.max(1), m.files.len()),
         });
+    }
+    // Everything checked out: move the new files into place, then save the index.
+    for id in &new_ids {
+        fs::rename(staged_path(target, id), target.content_path(id))?;
     }
     tx.commit()?;
     drop(db);
