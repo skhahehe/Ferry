@@ -24,6 +24,7 @@ use std::sync::{Arc, Mutex};
 pub use whatsapp::{GraftReport, WhatsAppApp};
 
 #[derive(Debug, thiserror::Error, uniffi::Error)]
+#[uniffi(flat_error)]
 pub enum FerryError {
     #[error("That backup password isn't right.")]
     WrongPassword,

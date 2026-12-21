@@ -29,10 +29,20 @@ fn dev_err(e: impl std::fmt::Display) -> FerryError {
     FerryError::Device { detail: e.to_string() }
 }
 
+/// Plain words for "the computer's iPhone USB service isn't there", per system.
+fn no_usb_service() -> FerryError {
+    let detail = if cfg!(target_os = "windows") {
+        "Ferry can't see iPhones yet. Install Apple Devices from the Microsoft Store (or iTunes), then reconnect the iPhone."
+    } else if cfg!(target_os = "macos") {
+        "Ferry can't see iPhones right now. Unplug the iPhone, plug it back in, and unlock it."
+    } else {
+        "Ferry can't see iPhones yet. Install usbmuxd (for example: sudo apt install usbmuxd), then reconnect the iPhone."
+    };
+    FerryError::Device { detail: detail.into() }
+}
+
 async fn provider_for(udid: &str) -> Result<Box<dyn IdeviceProvider>, FerryError> {
-    let mut mux = UsbmuxdConnection::default().await.map_err(|e| FerryError::Device {
-        detail: format!("Can't reach Apple's USB service. Install Apple Devices or iTunes (Windows) and try again. ({e})"),
-    })?;
+    let mut mux = UsbmuxdConnection::default().await.map_err(|_| no_usb_service())?;
     let dev = mux
         .get_devices()
         .await
@@ -44,9 +54,7 @@ async fn provider_for(udid: &str) -> Result<Box<dyn IdeviceProvider>, FerryError
 }
 
 pub async fn list_devices() -> Result<Vec<DeviceInfo>, FerryError> {
-    let mut mux = UsbmuxdConnection::default().await.map_err(|e| FerryError::Device {
-        detail: format!("Can't reach Apple's USB service. Install Apple Devices or iTunes (Windows) and try again. ({e})"),
-    })?;
+    let mut mux = UsbmuxdConnection::default().await.map_err(|_| no_usb_service())?;
     let mut out = Vec::new();
     let mut seen = std::collections::HashSet::new();
     for d in mux.get_devices().await.map_err(dev_err)? {
