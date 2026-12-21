@@ -19,3 +19,5 @@ dependencyResolutionManagement {
 }
 rootProject.name = "Ferry"
 include(":app")
+// Ferry for iPhone backups, a desktop app (macOS, Windows, Linux) on the Rust engine in core-rs/.
+include(":desktop")
