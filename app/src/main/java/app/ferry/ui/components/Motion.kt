@@ -60,9 +60,10 @@ import kotlin.math.sin
 @Composable
 fun rememberReducedMotion(): Boolean {
     val ctx = LocalContext.current
-    return remember {
+    val system = remember {
         Settings.Global.getFloat(ctx.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
     }
+    return system || app.ferry.settings.Prefs.reduceMotion
 }
 
 /** One pose of Pip in a keyframed flight, in dp and degrees. */
@@ -182,7 +183,7 @@ fun HandoffStage(
                 onDrawBehind {
                     seg.reset()
                     measure.getSegment(0f, len * line.value, seg, true)
-                    drawPath(seg, Color(0x73CFE0E5), style = dots)
+                    drawPath(seg, Ferry.TextSoft.copy(alpha = 0.45f), style = dots)
                     val r = ripple.value
                     if (r > 0f && r < 1f) {
                         val w = 88.dp.toPx() * (0.3f + 2.1f * r)
@@ -248,7 +249,7 @@ fun Crossing(progress: () -> Float, leftLabel: String, rightLabel: String, modif
                 val phoneW = 28 * sx
                 val phoneH = 48 * sx
                 onDrawBehind {
-                    drawPath(wave, Color(0x59CFE0E5), style = dots)
+                    drawPath(wave, Ferry.TextSoft.copy(alpha = 0.35f), style = dots)
                     wake.reset()
                     measure.getSegment(0f, len * progress().coerceIn(0f, 1f), wake, true)
                     drawPath(wake, Ferry.Sunset, style = solid)

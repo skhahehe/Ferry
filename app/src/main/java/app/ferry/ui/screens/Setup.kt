@@ -89,7 +89,7 @@ private fun StepEnd(done: Boolean, action: String?, onAction: () -> Unit) {
         ) { IconGlyph(Icon.Check, Ferry.OnSeaGreen, Modifier.size(16.dp)) }
         action != null -> androidx.compose.material3.TextButton(
             onClick = onAction,
-            colors = androidx.compose.material3.ButtonDefaults.textButtonColors(containerColor = Color.White, contentColor = Color(0xFF14121F)),
-        ) { Text(action, style = Type.Row.copy(color = Color(0xFF14121F), fontSize = Type.Caption.fontSize * 1.1f)) }
+            colors = androidx.compose.material3.ButtonDefaults.textButtonColors(containerColor = Ferry.Chip, contentColor = Ferry.OnChip),
+        ) { Text(action, style = Type.Row.copy(color = Ferry.OnChip, fontSize = Type.Caption.fontSize * 1.1f)) }
     }
 }

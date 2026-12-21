@@ -14,6 +14,7 @@ import app.ferry.net.PairMode
 import app.ferry.net.Pairing
 import app.ferry.net.SecureChannel
 import app.ferry.net.Striping
+import app.ferry.settings.Prefs
 import app.ferry.net.WifiDirect
 import app.ferry.shizuku.IProgressListener
 import app.ferry.shizuku.ShizukuGate
@@ -45,8 +46,6 @@ object TransferEngine {
     /** How long Pip's exit takes on the old phone. Shared with the UI so both agree. */
     const val PIP_EXIT_MS = 900L
 
-    /** Parallel data connections. Three fills a 5 GHz link well without thrashing storage. */
-    const val DATA_STREAMS = 3
 
     const val DEBUG_PORT = 47000
 
@@ -102,7 +101,7 @@ object TransferEngine {
         cancelQuietly()
         _pipArrivalAt.value = null
         // Start now, while the app is on screen: Android 12+ won't allow it once the screen is off.
-        TransferService.start(appContext)
+        TransferService.start(appContext, "Waiting for your old phone", waiting = true)
         job = scope.launch {
             try {
                 val ip = LocalNetwork.localIpv4()
@@ -190,14 +189,20 @@ object TransferEngine {
                     val d = FerryJson.decodeFromString(Depart.serializer(), f.text())
                     _pipArrivalAt.value = SystemClock.uptimeMillis() + d.arriveInMs.coerceIn(0, 2_000)
                 }
-                Frame.START -> return receiveData(ch, hello ?: return fail("The other phone skipped a step."))
+                Frame.START -> {
+                    // Older senders sent START with no payload: that meant 3 connections.
+                    val streams = if (f.length == 0) 3 else FerryJson.decodeFromString(Start.serializer(), f.text()).streams
+                    return receiveData(ch, hello ?: return fail("The other phone skipped a step."), streams.coerceIn(1, SecureChannel.MAX_STREAMS))
+                }
                 Frame.CANCEL -> return fail("The old phone cancelled.")
             }
         }
     }
 
-    private suspend fun receiveData(ch: SecureChannel, hello: Hello): Unit = withContext(Dispatchers.IO) {
+    private suspend fun receiveData(ch: SecureChannel, hello: Hello, streams: Int): Unit = withContext(Dispatchers.IO) {
         val app = WaApp.fromPackage(hello.appPackage)
+        TransferService.retitle(appContext, "Receiving your chats")
+        val startedAt = SystemClock.elapsedRealtime()
         val service = ShizukuGate.service()
         val pipe = bigPipe()
         val progress = ProgressTracker(Kind.PHONE, Side.RECEIVER, hello.totalBytes, hello.fileCount, via)
@@ -214,7 +219,7 @@ object TransferEngine {
         }
         started.await()
         pipe[0].close() // the service now holds its own copy
-        val data = acceptDataChannels(server ?: throw IOException("The connection closed."), ch)
+        val data = acceptDataChannels(server ?: throw IOException("The connection closed."), ch, streams)
         try {
             ParcelFileDescriptor.AutoCloseOutputStream(pipe[1]).use { out ->
                 Striping.receive(out, data) { progress.add(it.toLong()) }
@@ -241,7 +246,10 @@ object TransferEngine {
         TransferService.stop(appContext)
         if (finalReport.ok) {
             WifiDirect.removeGroup()
-            _phase.value = Phase.Done(Kind.PHONE, Side.RECEIVER, finalReport.verifiedFiles, finalReport.totalFiles, app)
+            _phase.value = Phase.Done(
+                Kind.PHONE, Side.RECEIVER, finalReport.verifiedFiles, finalReport.totalFiles, app,
+                details = TransferDetails(via, streams, hello.totalBytes, finalReport.verifiedFiles, SystemClock.elapsedRealtime() - startedAt, finalReport.actualRoot, encrypted = true),
+            )
         } else {
             fail("Some files didn't arrive intact, so nothing was changed on this phone.", finalReport.error ?: "${finalReport.mismatches.size + finalReport.missing.size} files didn't match.")
         }
@@ -250,19 +258,19 @@ object TransferEngine {
     }
 
     /** Waits for the sender's data connections, ignoring anything that isn't part of this session. */
-    private fun acceptDataChannels(ss: ServerSocket, control: SecureChannel): List<SecureChannel> {
+    private fun acceptDataChannels(ss: ServerSocket, control: SecureChannel, count: Int): List<SecureChannel> {
         ss.soTimeout = 15_000
         val found = HashMap<Int, SecureChannel>()
-        while (found.size < DATA_STREAMS) {
+        while (found.size < count) {
             val socket = ss.accept()
             try {
                 val (i, c) = control.acceptData(socket)
-                if (i < DATA_STREAMS && i !in found) found[i] = c else socket.close()
+                if (i < count && i !in found) found[i] = c else socket.close()
             } catch (e: IOException) {
                 runCatching { socket.close() }
             }
         }
-        return (0 until DATA_STREAMS).map { found.getValue(it) }
+        return (0 until count).map { found.getValue(it) }
     }
 
     // ───────────────────────── Sender (old phone) ─────────────────────────
@@ -270,7 +278,12 @@ object TransferEngine {
     fun sendWithQr(ticket: Pairing.QrTicket, app: WaApp) = connectAndHello(app, "Connecting…") {
         var socket: Socket? = null
         val direct = ticket.direct
-        if (direct != null && WifiDirect.available(appContext)) {
+        if (Prefs.preferSameWifi && ticket.host != null) {
+            _phase.value = Phase.Connecting("Connecting over Wi‑Fi…")
+            socket = tryConnect(ticket.host, ticket.port)
+            if (socket != null) via = VIA_LAN
+        }
+        if (socket == null && direct != null && WifiDirect.available(appContext)) {
             _phase.value = Phase.Connecting("Making a direct link…")
             if (WifiDirect.join(appContext, direct.ssid, direct.passphrase)) {
                 socket = tryConnect(WifiDirect.OWNER_ADDRESS, ticket.port)
@@ -366,8 +379,10 @@ object TransferEngine {
     private suspend fun sendData(ch: SecureChannel, app: WaApp, totalBytes: Long, totalFiles: Int): Unit = withContext(Dispatchers.IO) {
         val service = ShizukuGate.service()
         service.forceStop(app.packageName) // a closed WhatsApp means a consistent database
-        ch.send(Frame.START)
-        TransferService.start(appContext)
+        val streams = Prefs.dataStreams
+        ch.send(Frame.START, json(Start.serializer(), Start(streams)))
+        TransferService.start(appContext, "Sending your chats")
+        val startedAt = SystemClock.elapsedRealtime()
         val progress = ProgressTracker(Kind.PHONE, Side.SENDER, totalBytes, totalFiles, via)
         val pipe = bigPipe()
         val started = CompletableDeferred<Unit>()
@@ -386,7 +401,7 @@ object TransferEngine {
         pipe[1].close()
         // Open the extra data connections to the same address the control connection uses.
         val peer = InetSocketAddress(ch.remoteAddress, ch.remotePort)
-        val data = (0 until DATA_STREAMS).map { i ->
+        val data = (0 until streams).map { i ->
             val s = Socket().apply { sendBufferSize = 4 shl 20; connect(peer, 8_000) }
             ch.openData(s, i)
         }
@@ -409,7 +424,10 @@ object TransferEngine {
         TransferService.stop(appContext)
         if (r.ok) {
             WifiDirect.removeGroup()
-            _phase.value = Phase.Done(Kind.PHONE, Side.SENDER, r.verifiedFiles, r.totalFiles, app)
+            _phase.value = Phase.Done(
+                Kind.PHONE, Side.SENDER, r.verifiedFiles, r.totalFiles, app,
+                details = TransferDetails(via, streams, manifest.totalBytes, r.verifiedFiles, SystemClock.elapsedRealtime() - startedAt, manifest.rootHash, encrypted = true),
+            )
         } else {
             fail("The new phone found files that didn't arrive intact, so it changed nothing. Try again.", r.error)
         }
