@@ -48,6 +48,8 @@ object TransferEngine {
     /** Parallel data connections. Three fills a 5 GHz link well without thrashing storage. */
     const val DATA_STREAMS = 3
 
+    const val DEBUG_PORT = 47000
+
     const val VIA_DIRECT = "Wi‑Fi Direct"
     const val VIA_LAN = "Same Wi‑Fi"
 
@@ -109,11 +111,17 @@ object TransferEngine {
                 if (ip == null && group == null) {
                     return@launch fail("Turn on Wi‑Fi on this phone. It doesn't need to be connected to a network.")
                 }
-                val ss = ServerSocket().apply {
+                fun listen(port: Int) = ServerSocket().apply {
                     reuseAddress = true
                     receiveBufferSize = 4 shl 20
-                    bind(InetSocketAddress(0))
+                    bind(InetSocketAddress(port))
                 }
+                // Test builds use a fixed port so one emulator can reach another through
+                // `adb emu redir`. Real builds take any free port. (A failed bind closes the
+                // socket, so the fallback makes a fresh one.)
+                val ss = if (app.ferry.BuildConfig.DEBUG) {
+                    try { listen(DEBUG_PORT) } catch (e: IOException) { listen(0) }
+                } else listen(0)
                 server = ss
                 val secret = Pairing.newQrSecret()
                 // Typed codes are found over the local network, so they need same Wi‑Fi.
