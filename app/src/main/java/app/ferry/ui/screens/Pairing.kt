@@ -165,7 +165,7 @@ private fun TypeCodeSheet(onDismiss: () -> Unit, onCode: (String) -> Boolean) {
             Text("It's under the QR code on your new phone. Both phones need to be on the same Wi‑Fi.", style = Type.BodyMuted)
             OutlinedTextField(
                 value = text,
-                onValueChange = { text = it.take(12); error = null },
+                onValueChange = { text = if (app.ferry.BuildConfig.DEBUG) it else it.take(12); error = null },
                 singleLine = true,
                 textStyle = Type.Words.copy(fontSize = 28.sp, letterSpacing = 4.sp),
                 placeholder = { Text("7Q4K M2XP", style = Type.Words.copy(fontSize = 28.sp, color = Ferry.TextMuted.copy(alpha = 0.5f))) },
@@ -175,7 +175,7 @@ private fun TypeCodeSheet(onDismiss: () -> Unit, onCode: (String) -> Boolean) {
                 modifier = Modifier.fillMaxWidth(),
             )
             error?.let { Text(it, style = Type.Caption.copy(color = Ferry.Peach)) }
-            PillCta("Connect", enabled = Pairing.normalizeCode(text) != null) {
+            PillCta("Connect", enabled = Pairing.normalizeCode(text) != null || (app.ferry.BuildConfig.DEBUG && text.trim().startsWith("ferry://"))) {
                 if (!onCode(text)) error = "That doesn't look like a Ferry code."
             }
         }
@@ -237,6 +237,17 @@ fun ReceiveScreen(listening: Phase.Listening?, preflight: PreflightResult?, onBa
                     contentAlignment = Alignment.Center,
                 ) { Text("Copy", style = Type.Row.copy(fontSize = 16.sp)) }
             }
+        }
+
+        if (app.ferry.BuildConfig.DEBUG && listening != null) {
+            // Test builds only: lets an emulator without a camera pair by pasting this link.
+            androidx.compose.material3.TextButton(
+                onClick = {
+                    context.getSystemService(ClipboardManager::class.java)
+                        .setPrimaryClip(ClipData.newPlainText("Ferry pairing link", listening.qrPayload))
+                },
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text("Copy pairing link (test build)", style = Type.Caption.copy(color = Ferry.Peach)) }
         }
 
         Column(Modifier.padding(horizontal = 12.dp)) {
