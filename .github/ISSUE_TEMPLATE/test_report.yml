@@ -1,0 +1,69 @@
+name: Test report
+description: Share the result of a test from the test plan, whether it passed or failed.
+title: "[Test x.y] "
+labels: ["test-report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for testing! Passes are just as useful as failures.
+        **Don't include real chats, phone numbers or backup files.** Check screenshots before uploading.
+  - type: input
+    id: test
+    attributes:
+      label: Test number
+      description: From [docs/TEST_PLAN.md](https://github.com/skhahehe/ferry/blob/main/docs/TEST_PLAN.md), e.g. 3.4
+      placeholder: "3.4"
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: Result
+      options:
+        - Passed
+        - Passed, but something looked off
+        - Failed
+        - Couldn't run it
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Where
+      options:
+        - Android phone
+        - Android emulator
+        - Desktop app (Mac)
+        - Desktop app (Windows)
+        - Desktop app (Linux)
+        - iPhone, via the desktop app
+    validations:
+      required: true
+  - type: textarea
+    id: devices
+    attributes:
+      label: Devices
+      description: For Android, paste Settings › tap the version 7 times › Developer › Copy diagnostics. Otherwise phone model, OS version and Ferry version (or commit).
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, what you saw. For speed tests, the MB/s from Check details.
+    validations:
+      required: true
+  - type: textarea
+    id: media
+    attributes:
+      label: Screenshots or recording
+      description: Drag images or videos here.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: |
+        For failures: `adb logcat -d | grep -iE "ferry|shizuku|AndroidRuntime" | tail -300`
+      render: text

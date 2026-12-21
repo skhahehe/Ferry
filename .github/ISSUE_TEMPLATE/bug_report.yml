@@ -1,0 +1,58 @@
+name: Bug report
+description: Something crashed, hung, or did the wrong thing.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Don't include real chats, phone numbers or backup files.**
+        Found a security problem? Please report it privately instead (Security tab › Report a vulnerability).
+  - type: textarea
+    id: what
+    attributes:
+      label: What went wrong
+      description: What you did, step by step, what you expected, and what happened.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Part of Ferry
+      options:
+        - Setup / Shizuku
+        - Phone to phone (pairing, connecting)
+        - Phone to phone (moving, checking)
+        - Save to a drive
+        - Restore from a drive
+        - Settings / themes / look
+        - Desktop app (iPhone backups)
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: devices
+    attributes:
+      label: Devices
+      description: Paste Developer › Copy diagnostics (Settings › tap the version 7 times), or model, OS and Ferry version.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: media
+    attributes:
+      label: Screenshots or recording
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: |
+        `adb logcat -c`, reproduce the problem, then `adb logcat -d | grep -iE "ferry|shizuku|AndroidRuntime" | tail -300`
+      render: text
+  - type: checkboxes
+    id: data
+    attributes:
+      label: Your data
+      options:
+        - label: My original WhatsApp data on the old phone (or drive) is still intact
+        - label: I checked my screenshots and logs for personal information
