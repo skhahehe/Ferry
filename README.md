@@ -15,6 +15,7 @@ new phone. Every file is fingerprinted and checked. Nothing goes through a serve
 ![Android 9+](https://img.shields.io/badge/Android-9%2B-3DDC97)
 ![Kotlin + Compose](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF)
 ![Rust](https://img.shields.io/badge/Rust-UniFFI-DEA584)
+![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)
 
 </div>
 
@@ -135,7 +136,13 @@ Code contributions are welcome too: see **[CONTRIBUTING.md](CONTRIBUTING.md)**.
 - [ ] First real-device test reports (Android and iPhone)
 - [ ] Published releases (signed APK, desktop installers)
 - [ ] Independent security review of the pairing and transfer code
+- [ ] QR scanning with ZXing instead of Google's ML Kit, so every part of Ferry is open source
 - [ ] Moving chats when the two phones aren't together (internet relay)
+
+## License
+
+Ferry is free software under the **[GNU General Public License v3.0](LICENSE)**. You can use, study,
+change and share it; if you share a changed version, you share its source under the same license.
 
 ## Disclaimer
 

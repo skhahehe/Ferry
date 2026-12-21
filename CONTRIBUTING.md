@@ -61,6 +61,18 @@ Judge animation smoothness only on a **release** build on a real phone.
   draw lambdas, so mid-range phones stay smooth.
 - Only the Shizuku service touches WhatsApp's folder. Anything new that reads or writes it goes there.
 
+## License of contributions
+
+Ferry is licensed under **GPL-3.0** (see [LICENSE](LICENSE)). By opening a pull request you agree that
+your contribution is licensed under the same terms. Don't add code or libraries whose license isn't
+compatible with GPL-3.0 (no closed-source SDKs).
+
+## Who can merge
+
+Pull requests need an approving review from a code owner (see [`.github/CODEOWNERS`](.github/CODEOWNERS))
+before they can merge into `main`. Anyone is welcome to review and comment, and those reviews help,
+but only code owners' approvals unlock the merge.
+
 ## Ground rules
 
 Be kind and patient; many testers aren't developers. Ferry is only for moving **your own** data
