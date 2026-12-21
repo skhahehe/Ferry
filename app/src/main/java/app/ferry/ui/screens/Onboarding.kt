@@ -89,7 +89,7 @@ fun StepProgress(step: Int, of: Int, modifier: Modifier = Modifier) {
         Spacer(Modifier.width(14.dp))
         Box(
             Modifier.weight(1f).height(3.dp).clip(RoundedCornerShape(2.dp)).drawBehind {
-                drawRect(Color(0x1FFFFFFF))
+                drawRect(Ferry.Veil)
                 drawRect(Ferry.Sunset, size = size.copy(width = size.width * fill))
             },
         )
@@ -113,7 +113,7 @@ private fun WelcomePage(pager: PagerState, page: Int) {
             Text("Ferry", style = Type.HeroXL.copy(fontSize = 76.sp, lineHeight = 80.sp, color = Ferry.Peach))
         }
         GlassCard(Modifier.offset(x = 24.dp, y = 300.dp).width(196.dp).parallax(pager, page, 1.3f, -6f)) {
-            Text("Your chats", style = Type.Row.copy(color = Color(0xFF8FE3C0)))
+            Text("Your chats", style = Type.Row.copy(color = Ferry.Foam))
             Text("Every message", style = Type.Title.copy(fontSize = 26.sp))
             Text("photos, voice notes and stickers", style = Type.Caption)
         }
@@ -165,7 +165,7 @@ private fun HowPage(pager: PagerState, page: Int) {
 private fun MiniPhone(label: String, lit: Boolean, modifier: Modifier) {
     GlassCard(modifier.width(136.dp).height(170.dp), padding = 16) {
         Text(label, style = Type.Caption.copy(color = if (lit) Ferry.Foam else Ferry.TextMuted, fontWeight = FontWeight.SemiBold))
-        val colors = if (lit) listOf(Color(0xFF4FB3FF), Ferry.SeaGreen, Color(0xFF4FB3FF), Ferry.Sunset) else List(4) { Color(0x2EFFFFFF) }
+        val colors = if (lit) listOf(Color(0xFF4FB3FF), Ferry.SeaGreen, Color(0xFF4FB3FF), Ferry.Sunset) else List(4) { Ferry.Veil }
         listOf(0.8f, 0.6f, 0.7f, 0.5f).forEachIndexed { i, w ->
             Box(Modifier.fillMaxWidth(), contentAlignment = if (i % 2 == 0) Alignment.CenterStart else Alignment.CenterEnd) {
                 Box(Modifier.fillMaxWidth(w).height(14.dp).clip(RoundedCornerShape(7.dp)).drawBehind { drawRect(colors[i]) })
@@ -177,7 +177,7 @@ private fun MiniPhone(label: String, lit: Boolean, modifier: Modifier) {
 @Composable
 fun GlassCard(modifier: Modifier = Modifier, padding: Int = 20, content: @Composable () -> Unit) {
     Column(
-        modifier.glass(RoundedCornerShape(28.dp), Color(0x8C0A222C)).padding(padding.dp),
+        modifier.glass(RoundedCornerShape(28.dp)).padding(padding.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) { content() }
 }

@@ -37,6 +37,19 @@ android {
         buildConfig = true
     }
 
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+            all {
+                it.systemProperty("roborazzi.test.record", "true")
+                it.systemProperty("roborazzi.output.dir", rootProject.file("docs/android").absolutePath)
+                it.maxHeapSize = "2g"
+                // Robolectric fetches Android system jars at test time; Maven Central serves them.
+                it.systemProperty("robolectric.dependency.repo.url", "https://repo1.maven.org/maven2")
+            }
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -92,4 +105,11 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
 
     testImplementation(libs.junit)
+    // Screenshot tests: render screens on the JVM (Robolectric) and save PNGs (Roborazzi).
+    testImplementation(platform(libs.compose.bom))
+    testImplementation(libs.robolectric)
+    testImplementation(libs.roborazzi)
+    testImplementation(libs.roborazzi.compose)
+    testImplementation(libs.compose.ui.test.junit4)
+    debugImplementation(libs.compose.ui.test.manifest)
 }

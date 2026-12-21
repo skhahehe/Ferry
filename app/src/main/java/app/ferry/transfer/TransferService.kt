@@ -28,7 +28,7 @@ class TransferService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        val n = notification(this, intent?.getIntExtra(EXTRA_PERCENT, 0) ?: 0)
+        val n = notification(this)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             startForeground(ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
         } else {
@@ -62,14 +62,28 @@ class TransferService : Service() {
     companion object {
         private const val ID = 42
         private const val CHANNEL = "transfer"
-        private const val EXTRA_PERCENT = "percent"
         @Volatile private var running = false
         @Volatile private var lastUpdate = 0L
+        @Volatile private var title = "Moving your chats"
+        /** Waiting for the other phone: no progress bar, no percentage. */
+        @Volatile private var waiting = false
+        @Volatile private var percent = 0
 
-        fun start(context: Context) {
-            if (running) return
+        fun start(context: Context, title: String, waiting: Boolean = false) {
+            this.title = title
+            this.waiting = waiting
+            percent = 0
+            if (running) { refresh(context); return }
             ensureChannel(context)
             running = runCatching { context.startForegroundService(Intent(context, TransferService::class.java)) }.isSuccess
+        }
+
+        /** Same service, new words: e.g. from "Waiting for your old phone" to "Receiving your chats". */
+        fun retitle(context: Context, title: String) {
+            this.title = title
+            waiting = false
+            percent = 0
+            refresh(context)
         }
 
         fun stop(context: Context) {
@@ -80,10 +94,17 @@ class TransferService : Service() {
 
         fun update(context: Context, percent: Int) {
             if (!running) return
+            this.percent = percent
+            waiting = false
             val now = SystemClock.elapsedRealtime()
             if (now - lastUpdate < 1000) return
             lastUpdate = now
-            context.getSystemService(NotificationManager::class.java).notify(ID, notification(context, percent))
+            refresh(context)
+        }
+
+        private fun refresh(context: Context) {
+            if (!running) return
+            context.getSystemService(NotificationManager::class.java).notify(ID, notification(context))
         }
 
         private fun ensureChannel(context: Context) {
@@ -93,20 +114,23 @@ class TransferService : Service() {
             }
         }
 
-        private fun notification(context: Context, percent: Int): Notification {
+        private fun notification(context: Context): Notification {
             val open = PendingIntent.getActivity(
                 context, 0, Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
                 PendingIntent.FLAG_IMMUTABLE,
             )
-            return Notification.Builder(context, CHANNEL)
+            val b = Notification.Builder(context, CHANNEL)
                 .setSmallIcon(R.drawable.ic_notify)
-                .setContentTitle("Moving your chats")
-                .setContentText("$percent% · keep both phones close")
-                .setProgress(100, percent, false)
+                .setContentTitle(title)
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
                 .setContentIntent(open)
-                .build()
+            if (waiting) {
+                b.setContentText("Keep Ferry open on both phones")
+            } else {
+                b.setContentText("$percent% · keep both phones close").setProgress(100, percent, false)
+            }
+            return b.build()
         }
     }
 }

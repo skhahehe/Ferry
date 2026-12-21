@@ -21,7 +21,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
-enum class Screen { WELCOME, SETUP, HOME, SCAN, RECEIVE, SAVE_DRIVE, RESTORE }
+enum class Screen { WELCOME, SETUP, HOME, SCAN, RECEIVE, SAVE_DRIVE, RESTORE, SETTINGS }
 
 data class DriveChoice(val uri: Uri, val label: String, val freeBytes: Long?)
 data class BackupChoice(val dir: DocumentFile, val info: DriveBackupInfo, val preflight: PreflightResult?)

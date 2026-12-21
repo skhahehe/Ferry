@@ -35,6 +35,7 @@ import app.ferry.ui.screens.RestoreScreen
 import app.ferry.ui.screens.SaveDriveScreen
 import app.ferry.ui.screens.ScanScreen
 import app.ferry.ui.screens.SetupScreen
+import app.ferry.ui.screens.SettingsScreen
 
 /** What to draw: a transfer in progress always wins over the screen the person picked. */
 private sealed interface Shown {
@@ -113,7 +114,9 @@ fun FerryRoot(vm: AppViewModel) {
                         onSave = { vm.go(if (shizuku == ShizukuState.READY) Screen.SAVE_DRIVE else Screen.SETUP) },
                         onRestore = { vm.go(if (shizuku == ShizukuState.READY) Screen.RESTORE else Screen.SETUP) },
                         onFixShizuku = { vm.go(Screen.SETUP) },
+                        onSettings = { vm.go(Screen.SETTINGS) },
                     )
+                    Screen.SETTINGS -> SettingsScreen(shizuku) { vm.go(Screen.HOME) }
                     Screen.SCAN -> ScanScreen(onBack = { vm.go(Screen.HOME) }, onScanned = vm::onScanned, onCode = vm::onTypedCode)
                     Screen.RECEIVE -> ReceiveScreen(phase as? Phase.Listening, preflight, onBack = vm::cancelTransfer)
                     Screen.SAVE_DRIVE -> SaveDriveScreen(

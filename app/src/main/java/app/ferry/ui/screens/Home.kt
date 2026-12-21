@@ -55,12 +55,16 @@ fun HomeScreen(
     onSave: () -> Unit,
     onRestore: () -> Unit,
     onFixShizuku: () -> Unit,
+    onSettings: () -> Unit,
 ) {
     Column(
         Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text("Ferry", style = Type.Hero.copy(fontSize = 40.sp), modifier = Modifier.padding(start = 8.dp, top = 16.dp))
+        Row(Modifier.fillMaxWidth().padding(start = 8.dp, top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("Ferry", style = Type.Hero.copy(fontSize = 40.sp), modifier = Modifier.weight(1f))
+            app.ferry.ui.components.RoundGlassButton("Settings", Icon.Settings, onSettings)
+        }
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 8.dp)) {
             Pip(60.dp)
             Spacer(Modifier.width(14.dp))
@@ -76,10 +80,10 @@ fun HomeScreen(
                             .weight(1f)
                             .height(44.dp)
                             .clip(CircleShape)
-                            .drawBehind { if (on) drawRect(Color.White) }
+                            .drawBehind { if (on) drawRect(Ferry.Chip) }
                             .selectable(on, role = Role.RadioButton) { onSelect(app) },
                         contentAlignment = Alignment.Center,
-                    ) { Text(app.label, style = Type.Row.copy(fontSize = 17.sp, color = if (on) Color(0xFF14121F) else Ferry.TextSoft)) }
+                    ) { Text(app.label, style = Type.Row.copy(fontSize = 17.sp, color = if (on) Ferry.OnChip else Ferry.TextSoft)) }
                 }
             }
         }

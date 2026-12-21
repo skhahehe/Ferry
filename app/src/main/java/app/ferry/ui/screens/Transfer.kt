@@ -45,6 +45,13 @@ import app.ferry.transfer.Kind
 import app.ferry.transfer.Phase
 import app.ferry.transfer.Side
 import app.ferry.transfer.TransferEngine
+import app.ferry.transfer.TransferDetails
+import app.ferry.settings.Prefs
+import app.ferry.ui.components.Icon
+import app.ferry.ui.components.IconGlyph
+import androidx.compose.foundation.clickable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import app.ferry.transfer.formatBytes
 import app.ferry.transfer.formatCount
 import app.ferry.ui.components.AccentHeadline
@@ -200,9 +207,11 @@ private fun remainingText(p: Phase.Moving): String {
 fun DoneScreen(phase: Phase.Done, onClose: () -> Unit) {
     val context = LocalContext.current
     val haptics = LocalHapticFeedback.current
-    LaunchedEffect(Unit) { haptics.performHapticFeedback(HapticFeedbackType.LongPress) }
-    BackHandler(onBack = onClose)
+    LaunchedEffect(Unit) { if (Prefs.haptics) haptics.performHapticFeedback(HapticFeedbackType.LongPress) }
+    var showDetails by remember { mutableStateOf(false) }
+    BackHandler { if (showDetails) showDetails = false else onClose() }
     val restoredHere = phase.side == Side.RECEIVER
+    Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(16.dp)) {
         Box(Modifier.fillMaxWidth().padding(top = 24.dp), contentAlignment = Alignment.Center) { RockingPip(120.dp) }
         Spacer(Modifier.height(20.dp))
@@ -236,6 +245,16 @@ fun DoneScreen(phase: Phase.Done, onClose: () -> Unit) {
                 )
             }
         }
+        if (phase.details != null) {
+            Spacer(Modifier.height(12.dp))
+            Row(
+                Modifier.fillMaxWidth().height(56.dp).glass(RoundedCornerShape(22.dp), Ferry.Veil).clickable { showDetails = true }.padding(horizontal = 20.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("Check details", style = Type.Body, modifier = Modifier.weight(1f))
+                IconGlyph(Icon.Chevron, Ferry.TextSoft, Modifier.size(16.dp))
+            }
+        }
         Spacer(Modifier.height(28.dp))
         if (restoredHere) {
             PillCta("Open ${phase.app.label}") {
@@ -248,6 +267,63 @@ fun DoneScreen(phase: Phase.Done, onClose: () -> Unit) {
             PillCta("Done", onClick = onClose)
         }
     }
+    if (showDetails && phase.details != null) DetailsSheet(phase, phase.details) { showDetails = false }
+    }
+}
+
+/** The technical record of a finished move, for people who want to see it. */
+@Composable
+private fun DetailsSheet(phase: Phase.Done, d: TransferDetails, onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    var copied by remember { mutableStateOf(false) }
+    Box(
+        Modifier.fillMaxSize().drawBehind { drawRect(Ferry.Scrim) }
+            .clickable(onClick = onDismiss, indication = null, interactionSource = null),
+    ) {
+        Column(
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth().safeDrawingPadding().padding(12.dp)
+                .glass(RoundedCornerShape(32.dp), Ferry.GlassSolid.copy(alpha = 0.97f))
+                .clickable(enabled = false) {}
+                .padding(vertical = 18.dp),
+        ) {
+            Text("Details", style = Type.Title, modifier = Modifier.padding(horizontal = 20.dp))
+            Spacer(Modifier.height(8.dp))
+            val secs = d.durationMs / 1000
+            val time = if (secs >= 60) "${secs / 60} min ${secs % 60} s" else "$secs s"
+            val how = when (phase.kind) {
+                Kind.PHONE -> if (d.via == TransferEngine.VIA_DIRECT) "Wi‑Fi Direct, phone to phone" else "Same Wi‑Fi network"
+                Kind.DRIVE_SAVE -> "Written to your drive"
+                Kind.DRIVE_RESTORE -> "Read from your drive"
+            }
+            DetailRow("Connection", if (phase.kind == Kind.PHONE) "$how, ${d.streams} encrypted ${if (d.streams == 1) "connection" else "connections"}" else how)
+            DetailRow("Moved", "${formatBytes(d.bytes)} in $time (about ${formatBytes(d.bytesPerSecond.toLong())} a second)")
+            DetailRow("Checked", "${formatCount(d.files)} of ${formatCount(phase.totalFiles)} files matched their fingerprints")
+            if (phase.kind == Kind.PHONE) DetailRow("Security", "AES‑256‑GCM with keys agreed through the code (J‑PAKE). Nothing went through a server.")
+            if (d.parts > 1) DetailRow("Parts", "${d.parts} files, so drives that can't hold 4 GB files still work")
+            GlassRow(
+                "Fingerprint of everything",
+                if (copied) "Copied" else d.rootHash.chunked(16).joinToString(" "),
+                divider = false,
+                onClick = {
+                    context.getSystemService(android.content.ClipboardManager::class.java)
+                        .setPrimaryClip(android.content.ClipData.newPlainText("Ferry fingerprint", d.rootHash))
+                    copied = true
+                },
+            )
+            Spacer(Modifier.height(8.dp))
+            // Plain fill: glass would sample the harbour behind this solid sheet.
+            Box(
+                Modifier.padding(horizontal = 16.dp).fillMaxWidth().height(56.dp).clip(RoundedCornerShape(28.dp))
+                    .drawBehind { drawRect(Ferry.Veil) }.clickable(onClick = onDismiss),
+                contentAlignment = Alignment.Center,
+            ) { Text("Close", style = Type.Row) }
+        }
+    }
+}
+
+@Composable
+private fun DetailRow(label: String, value: String) {
+    GlassRow(label, value)
 }
 
 @Composable

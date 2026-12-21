@@ -156,7 +156,7 @@ private fun TypeCodeSheet(onDismiss: () -> Unit, onCode: (String) -> Boolean) {
     Box(Modifier.fillMaxSize().drawBehind { drawRect(Color(0x99000000)) }.clickable(onClick = onDismiss, indication = null, interactionSource = null)) {
         Column(
             Modifier.align(Alignment.BottomCenter).fillMaxWidth().imePadding().padding(12.dp)
-                .glass(RoundedCornerShape(32.dp), Color(0xE60A222C))
+                .glass(RoundedCornerShape(32.dp), Ferry.GlassSolid.copy(alpha = 0.96f))
                 .clickable(enabled = false) {}
                 .padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -229,7 +229,7 @@ fun ReceiveScreen(listening: Phase.Listening?, preflight: PreflightResult?, onBa
                     Text(Pairing.displayCode(listening.typedCode), style = Type.Row.copy(fontSize = 20.sp, letterSpacing = 1.5.sp))
                 }
                 Box(
-                    Modifier.height(44.dp).clip(RoundedCornerShape(22.dp)).glass(RoundedCornerShape(22.dp), Color(0x1AFFFFFF))
+                    Modifier.height(44.dp).clip(RoundedCornerShape(22.dp)).glass(RoundedCornerShape(22.dp), Ferry.Veil)
                         .clickable {
                             context.getSystemService(ClipboardManager::class.java)
                                 .setPrimaryClip(ClipData.newPlainText("Ferry code", listening.typedCode))
