@@ -86,7 +86,7 @@ fun SaveDriveScreen(
             if (total > FAT32_LIMIT) {
                 Text(
                     "If this drive can't hold files over 4 GB, Ferry saves the backup in ${(total / FAT32_LIMIT) + 1} parts. Nothing else changes.",
-                    style = Type.Caption.copy(color = Color(0xFFFFE2B0)),
+                    style = Type.Caption.copy(color = Ferry.SandText),
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp).fillMaxWidth()
                         .clip(RoundedCornerShape(18.dp))
                         .drawBehind { drawRect(Color(0x1FF2C94C)) }
@@ -103,7 +103,7 @@ fun SaveDriveScreen(
             GlassRow("Compress", "Slower. Photos and videos barely shrink.", divider = false) {
                 Switch(
                     gzip, onGzip,
-                    colors = SwitchDefaults.colors(checkedTrackColor = Ferry.SeaGreen, checkedThumbColor = Color.White, uncheckedTrackColor = Color(0x1FFFFFFF), uncheckedThumbColor = Color.White, uncheckedBorderColor = Ferry.GlassStroke),
+                    colors = SwitchDefaults.colors(checkedTrackColor = Ferry.SeaGreen, checkedThumbColor = Color.White, uncheckedTrackColor = Ferry.Veil, uncheckedThumbColor = Color.White, uncheckedBorderColor = Ferry.GlassStroke),
                 )
             }
         }

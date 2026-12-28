@@ -58,13 +58,10 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import app.ferry.settings.Prefs
 import app.ferry.ui.theme.Ferry
 import app.ferry.ui.theme.Type
 
-/** Set from Settings › Reduce transparency (or automatically before the backdrop is ready). */
-object GlassPrefs {
-    var reduceTransparency by mutableStateOf(false)
-}
 
 /**
  * Frosted glass: samples the pre-blurred backdrop at this element's screen position.
@@ -79,7 +76,7 @@ fun Modifier.glass(shape: Shape = RoundedCornerShape(30.dp), tint: Color = Ferry
         .clip(shape)
         .drawBehind {
             val img = backdrop.blurred
-            if (img != null && !GlassPrefs.reduceTransparency) {
+            if (img != null && !Prefs.reduceTransparency) {
                 val s = backdrop.blurScale
                 val p = pos.value
                 drawImage(
@@ -173,7 +170,7 @@ fun PillCta(text: String, modifier: Modifier = Modifier, enabled: Boolean = true
             .clip(CircleShape)
             .drawBehind { drawRect(Ferry.Sunset) }
             .clickable(source, indication = null, enabled = enabled, role = Role.Button) {
-                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                if (Prefs.haptics) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                 onClick()
             },
         contentAlignment = Alignment.Center,
@@ -187,7 +184,7 @@ fun GlassButton(text: String, modifier: Modifier = Modifier, height: Dp = 60.dp,
         modifier
             .fillMaxWidth()
             .height(height)
-            .glass(CircleShape, Color(0x14FFFFFF))
+            .glass(CircleShape, Ferry.Veil)
             .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) { Text(text, style = Type.Body.copy(color = Ferry.Text, fontSize = Type.Button.fontSize * 0.9f)) }
@@ -198,11 +195,11 @@ fun RoundGlassButton(label: String, icon: Icon, onClick: () -> Unit) {
     Box(
         Modifier
             .size(48.dp)
-            .glass(CircleShape, Color(0x8C0A222C))
+            .glass(CircleShape)
             .clickable(role = Role.Button, onClick = onClick)
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
-    ) { IconGlyph(icon, Color.White, Modifier.size(22.dp)) }
+    ) { IconGlyph(icon, Ferry.Text, Modifier.size(22.dp)) }
 }
 
 /** Headline with one accent word in peach and a wavy sunset underline drawn under it. */
