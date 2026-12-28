@@ -99,12 +99,23 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Returns true if this was a Ferry code (so the camera can stop). */
     fun onScanned(text: String): Boolean {
-        val ticket = Pairing.parseQr(text) ?: return false
+        var ticket = Pairing.parseQr(text) ?: return false
+        // Test builds on emulators: every emulator calls itself 10.0.2.15 and reaches your
+        // computer at 10.0.2.2, where `adb emu redir` forwards to the other emulator.
+        if (app.ferry.BuildConfig.DEBUG && isEmulator() && ticket.host == "10.0.2.15") {
+            ticket = ticket.copy(host = "10.0.2.2")
+        }
         TransferEngine.sendWithQr(ticket, selectedApp.value)
         return true
     }
 
+    private fun isEmulator(): Boolean =
+        android.os.Build.HARDWARE.contains("ranchu") || android.os.Build.HARDWARE.contains("goldfish") ||
+            android.os.Build.FINGERPRINT.contains("generic") || android.os.Build.PRODUCT.contains("sdk")
+
     fun onTypedCode(input: String): Boolean {
+        // Test builds also accept the whole pairing link, pasted, in place of scanning the QR.
+        if (app.ferry.BuildConfig.DEBUG && input.trim().startsWith("ferry://")) return onScanned(input.trim())
         val code = Pairing.normalizeCode(input) ?: return false
         TransferEngine.sendWithCode(code, selectedApp.value)
         return true
