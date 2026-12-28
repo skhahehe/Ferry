@@ -131,6 +131,9 @@ object Demo {
 class DemoService : BackupUserService() {
     override fun forceStop(packageName: String) {}
 
+    /** The real service quits its own (shell) process here. This one runs in Ferry's: never exit it. */
+    override fun destroy() {}
+
     override fun streamTar(packageName: String, output: ParcelFileDescriptor, gzip: Boolean, listener: IProgressListener?) =
         super.streamTar(packageName, output.dup(), gzip, listener)
 
