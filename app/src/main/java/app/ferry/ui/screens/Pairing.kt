@@ -86,7 +86,9 @@ fun ScanScreen(onBack: () -> Unit, onScanned: (String) -> Boolean, onCode: (Stri
     var granted by remember { mutableStateOf(ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted = it }
     var torch by remember { mutableStateOf(false) }
-    var typing by remember { mutableStateOf(!granted) }
+    var typing by remember { mutableStateOf(false) }
+    // First visit: ask for the camera straight away. Typing the code stays one tap away.
+    androidx.compose.runtime.LaunchedEffect(Unit) { if (!granted) ask.launch(Manifest.permission.CAMERA) }
 
     Box(Modifier.fillMaxSize().drawBehind { drawRect(Color(0xFF050A0C)) }) {
         if (granted) QrScanner(onScanned, torch)
@@ -215,7 +217,8 @@ fun ReceiveScreen(listening: Phase.Listening?, preflight: PreflightResult?, onBa
             ) {
                 if (listening != null) QrCode(listening.qrPayload, Modifier.fillMaxSize())
             }
-            RockingPip(70.dp, Modifier.align(Alignment.Center).offset(x = 125.dp, y = 112.dp))
+            // Just outside the card: a QR code needs clear space around it to scan reliably.
+            RockingPip(70.dp, Modifier.align(Alignment.Center).offset(x = 160.dp, y = 140.dp))
         }
         Text("Open Ferry on your old phone and scan this code.", style = Type.Row.copy(fontSize = 19.sp), textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp))
 
