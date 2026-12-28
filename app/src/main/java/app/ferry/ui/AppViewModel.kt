@@ -11,6 +11,7 @@ import app.ferry.core.WaApp
 import app.ferry.net.Pairing
 import app.ferry.shizuku.ShizukuGate
 import app.ferry.shizuku.ShizukuState
+import app.ferry.transfer.Demo
 import app.ferry.transfer.DriveBackupInfo
 import app.ferry.transfer.DriveEngine
 import app.ferry.transfer.Phase
@@ -91,6 +92,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun startReceive() {
         receivePreflight.value = null
+        if (Demo.on) Demo.clear() // each demo run starts with an empty new phone
         viewModelScope.launch {
             receivePreflight.value = runCatching { Preflight.check(getApplication(), selectedApp.value, null) }.getOrNull()
         }

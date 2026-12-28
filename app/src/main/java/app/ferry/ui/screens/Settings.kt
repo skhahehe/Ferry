@@ -62,6 +62,8 @@ import app.ferry.settings.Prefs
 import app.ferry.settings.ThemeChoice
 import app.ferry.settings.Updates
 import app.ferry.shizuku.ShizukuState
+import app.ferry.transfer.Demo
+import app.ferry.ui.components.GlassButton
 import app.ferry.ui.components.GlassRow
 import app.ferry.ui.components.GlassSheet
 import app.ferry.ui.components.Icon
@@ -171,6 +173,24 @@ fun SettingsScreen(shizuku: ShizukuState, onBack: () -> Unit) {
             if (showLicenses) {
                 Column(Modifier.padding(start = 20.dp, end = 20.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     LICENSES.forEach { (name, license) -> Text("$name: $license", style = Type.Caption) }
+                }
+            }
+        }
+
+        // ── Demo mode (test builds) ──
+        if (BuildConfig.DEBUG) {
+            SectionLabel("Demo mode (test build)")
+            GlassSheet {
+                SwitchRow("Demo mode", "Really move dummy data between two phones. Needs only Ferry, and never touches your chats.", Demo.on, Demo::turn, divider = Demo.on)
+                if (Demo.on) {
+                    GlassRow("Make dummy chats", Demo.status ?: "On the old phone, pick a size. The new phone's dummy chats are cleared when you tap Receive.", divider = false)
+                    Row(Modifier.padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf("250 MB" to 250L, "1 GB" to 1024L, "4 GB" to 4096L).forEach { (label, mb) ->
+                            GlassButton(label, Modifier.weight(1f), height = 48.dp) { if (!Demo.making) Demo.make(mb shl 20) }
+                        }
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    GlassRow("Delete dummy chats", "Frees the space on this phone", divider = false, onClick = Demo::clear)
                 }
             }
         }

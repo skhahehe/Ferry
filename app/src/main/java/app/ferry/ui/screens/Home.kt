@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.ferry.core.ScanResult
 import app.ferry.core.WaApp
+import app.ferry.transfer.Demo
 import app.ferry.shizuku.ShizukuState
 import app.ferry.transfer.formatBytes
 import app.ferry.transfer.formatCount
@@ -113,7 +114,9 @@ fun HomeScreen(
         }
 
         Box(Modifier.fillMaxWidth().glass(RoundedCornerShape(26.dp))) {
-            if (shizuku == ShizukuState.READY) {
+            if (Demo.on) {
+                GlassRow("Demo mode is on", "Only dummy data moves. Make some in Settings.", divider = false, onClick = onSettings)
+            } else if (shizuku == ShizukuState.READY) {
                 GlassRow("Shizuku connected", "Ferry can open WhatsApp's folder", divider = false)
             } else {
                 GlassRow("Shizuku isn't connected", "Tap to set it up again", divider = false, onClick = onFixShizuku) {

@@ -210,7 +210,8 @@ fun DoneScreen(phase: Phase.Done, onClose: () -> Unit) {
     LaunchedEffect(Unit) { if (Prefs.haptics) haptics.performHapticFeedback(HapticFeedbackType.LongPress) }
     var showDetails by remember { mutableStateOf(false) }
     BackHandler { if (showDetails) showDetails = false else onClose() }
-    val restoredHere = phase.side == Side.RECEIVER
+    val demo = phase.app == app.ferry.core.WaApp.DEMO
+    val restoredHere = phase.side == Side.RECEIVER && !demo
     Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(16.dp)) {
         Box(Modifier.fillMaxWidth().padding(top = 24.dp), contentAlignment = Alignment.Center) { RockingPip(120.dp) }
@@ -236,6 +237,8 @@ fun DoneScreen(phase: Phase.Done, onClose: () -> Unit) {
                 NumberRow(2, Ferry.Sky, Color.White, "Verify the same phone number")
                 NumberRow(3, Ferry.Sand, Ferry.OnSand, "Tap Restore when it finds the backup", last = true)
             }
+        } else if (demo) {
+            GlassSheet { GlassRow("That was a demo", "Only dummy data moved, not your chats. See the speed in Check details.", divider = false) }
         } else {
             GlassSheet {
                 GlassRow(

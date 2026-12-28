@@ -21,7 +21,7 @@ import kotlin.system.exitProcess
  * descriptors handed over by the app, so USB drives and sockets never need shell access.
  */
 @Keep
-class BackupUserService() : IBackupService.Stub() {
+open class BackupUserService() : IBackupService.Stub() {
 
     @Keep
     constructor(@Suppress("UNUSED_PARAMETER") context: Context) : this()
