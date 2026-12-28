@@ -102,6 +102,9 @@ git clone https://github.com/skhahehe/ferry && cd ferry
 ./gradlew :desktop:run
 ```
 
+Before putting chats on an iPhone, **turn off Find My** on it (Settings › your name › Find My). It must
+be off during the restore. Turn it back on afterwards.
+
 ## How to help
 
 The most useful thing right now is **testing on real devices and reporting what happens**, even
