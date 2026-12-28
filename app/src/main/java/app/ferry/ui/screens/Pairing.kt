@@ -135,9 +135,10 @@ fun ScanScreen(onBack: () -> Unit, onScanned: (String) -> Boolean, onCode: (Stri
                 if (granted) RoundGlassButton(if (torch) "Turn torch off" else "Turn torch on", Icon.Torch) { torch = !torch }
             }
             Spacer(Modifier.weight(1f))
-            Text("Point at the code on your new phone", style = Type.Title, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp))
+            // Always white: the camera behind is dimmed in both themes, so theme colours would vanish in light.
+            Text("Point at the code on your new phone", style = Type.Title.copy(color = Color.White), textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp))
             Spacer(Modifier.height(12.dp))
-            Text("On the new phone, open Ferry and tap Receive.", style = Type.BodyMuted, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+            Text("On the new phone, open Ferry and tap Receive.", style = Type.BodyMuted.copy(color = Color.White), textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
             Spacer(Modifier.height(28.dp))
             if (!granted) {
                 PillCta("Use the camera", Modifier.padding(horizontal = 8.dp)) { ask.launch(Manifest.permission.CAMERA) }
