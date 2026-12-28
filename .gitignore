@@ -8,5 +8,5 @@ captures/
 dist/
 *.apk
 
-# Rust (iPhone engine branch)
+# Rust
 core-rs/target/

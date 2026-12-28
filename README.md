@@ -97,3 +97,29 @@ The new phone makes fresh secrets each time Receive opens, using `SecureRandom`:
 - If WhatsApp's end-to-end encrypted backups are on, restoring also needs that password or 64-digit key.
 - Restored files are written by the shell user. Android normally lets WhatsApp read its own media folder
   regardless, but check this on your Android versions.
+
+## Ferry for iPhone (desktop)
+
+A Mac/Windows/Linux app that saves WhatsApp from an iPhone and puts it on another iPhone signed in
+with the same Apple ID. iOS doesn't let apps reach WhatsApp's data, so this works through the same
+backup-and-restore Finder uses, over a cable.
+
+- `core-rs/`: the Rust engine (shared through UniFFI). It makes and restores iPhone backups over USB
+  (`idevice`), unlocks encrypted backups, exports WhatsApp into Ferry's archive format and
+  grafts an archive into another iPhone's backup, checking every file before anything is saved.
+- `desktop/`: Compose for Desktop app with Ferry's look. Gradle builds the Rust engine with cargo,
+  generates the Kotlin bindings and bundles the native library.
+
+```bash
+cargo test --no-default-features --manifest-path core-rs/Cargo.toml   # engine tests on generated encrypted backups
+./gradlew :desktop:run                                                 # run the app (needs Rust installed)
+./gradlew :desktop:test                                                # renders every screen to desktop/build/screenshots
+./gradlew :desktop:packageDistributionForCurrentOS                     # .dmg / .msi / .deb
+```
+
+Putting chats on an iPhone: Ferry backs that iPhone up (and keeps the copy, so it can be undone),
+adds WhatsApp to the backup re-encrypted with that iPhone's keys, then restores it. Find My must be
+off during the restore, and WhatsApp will ask to verify the phone number. **Not yet tried on real
+iPhones.**
+
+Screens: see `docs/desktop/`.
