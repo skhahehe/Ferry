@@ -30,7 +30,21 @@ class MainActivity : ComponentActivity() {
             prefs.edit().putBoolean("askedNotifications", true).apply()
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
         }
-        setContent { FerryTheme { FerryRoot(vm) } }
+        setContent {
+            FerryTheme {
+                // Status bar icons follow the theme: light icons on dusk, dark icons on dawn.
+                val dark = app.ferry.ui.theme.isFerryDark()
+                androidx.compose.runtime.LaunchedEffect(dark) {
+                    val style = if (dark) {
+                        androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+                    } else {
+                        androidx.activity.SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
+                    }
+                    enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+                }
+                FerryRoot(vm)
+            }
+        }
     }
 
     override fun onResume() {

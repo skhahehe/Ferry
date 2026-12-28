@@ -48,18 +48,20 @@ class Backdrop(val sharp: ImageBitmap?, val blurred: ImageBitmap?, val blurScale
 val LocalBackdrop = staticCompositionLocalOf { Backdrop.Empty }
 
 private object BackdropCache {
-    var key: IntSize? = null
+    var key: Pair<IntSize, Boolean>? = null
     var value: Backdrop? = null
 }
 
 @Composable
 fun HarbourBackground(modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
     var size by remember { mutableStateOf(IntSize.Zero) }
-    val backdrop by produceState(BackdropCache.value ?: Backdrop.Empty, size) {
+    val dark = Ferry.dark
+    val backdrop by produceState(BackdropCache.value?.takeIf { BackdropCache.key?.second == dark } ?: Backdrop.Empty, size, dark) {
         if (size.width == 0 || size.height == 0) return@produceState
-        if (BackdropCache.key == size) { value = BackdropCache.value!!; return@produceState }
-        value = withContext(Dispatchers.Default) { renderBackdrop(size.width, size.height) }
-        BackdropCache.key = size
+        val key = size to dark
+        if (BackdropCache.key == key) { value = BackdropCache.value!!; return@produceState }
+        value = withContext(Dispatchers.Default) { renderBackdrop(size.width, size.height, dark) }
+        BackdropCache.key = key
         BackdropCache.value = value
     }
     Box(
@@ -75,9 +77,15 @@ fun HarbourBackground(modifier: Modifier = Modifier, content: @Composable BoxSco
     }
 }
 
-private fun renderBackdrop(w: Int, h: Int): Backdrop {
+/** Renders the background now, on this thread. Screenshot tests use it so glass has something to sample. */
+internal fun warmBackdrop(w: Int, h: Int, dark: Boolean) {
+    BackdropCache.value = renderBackdrop(w, h, dark)
+    BackdropCache.key = IntSize(w, h) to dark
+}
+
+private fun renderBackdrop(w: Int, h: Int, dark: Boolean): Backdrop {
     val sharp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-    drawScene(Canvas(sharp), w.toFloat(), h.toFloat())
+    drawScene(Canvas(sharp), w.toFloat(), h.toFloat(), dark)
     val scale = 4
     val small = Bitmap.createScaledBitmap(sharp, (w / scale).coerceAtLeast(1), (h / scale).coerceAtLeast(1), true)
     boxBlur(small, radius = 7, passes = 3)
@@ -85,19 +93,16 @@ private fun renderBackdrop(w: Int, h: Int): Backdrop {
 }
 
 /** Same scene as the mockups, in a 390×844 design space scaled to the screen. */
-private fun drawScene(c: Canvas, w: Float, h: Float) {
-    c.drawColor(0xFF04101A.toInt())
+/** Dusk (dark): ink sea, sunset glow. Dawn (light): pale sky-water, soft peach sunrise. */
+private fun drawScene(c: Canvas, w: Float, h: Float, dark: Boolean) {
+    c.drawColor(if (dark) 0xFF04101A.toInt() else 0xFFEEF5F6.toInt())
     val p = Paint(Paint.ANTI_ALIAS_FLAG)
     val big = maxOf(w, h)
-    p.shader = RadialGradient(
-        0.15f * w, h, 0.75f * big,
-        intArrayOf(0x801FB7A6.toInt(), 0x241F7FA8, 0x001F7FA8), floatArrayOf(0f, 0.5f, 1f), Shader.TileMode.CLAMP,
-    )
+    val sea = if (dark) intArrayOf(0x801FB7A6.toInt(), 0x241F7FA8, 0x001F7FA8) else intArrayOf(0x5C5FD3C0, 0x1F7CC6E8, 0x007CC6E8)
+    p.shader = RadialGradient(0.15f * w, h, 0.75f * big, sea, floatArrayOf(0f, 0.5f, 1f), Shader.TileMode.CLAMP)
     c.drawRect(0f, 0f, w, h, p)
-    p.shader = RadialGradient(
-        0.85f * w, 0.08f * h, 0.6f * big,
-        intArrayOf(0x80FF8A4C.toInt(), 0x1AFF8A4C, 0x00FF8A4C), floatArrayOf(0f, 0.45f, 1f), Shader.TileMode.CLAMP,
-    )
+    val glow = if (dark) intArrayOf(0x80FF8A4C.toInt(), 0x1AFF8A4C, 0x00FF8A4C) else intArrayOf(0x66FFB27A, 0x1FFFC59A, 0x00FFC59A)
+    p.shader = RadialGradient(0.85f * w, 0.08f * h, 0.6f * big, glow, floatArrayOf(0f, 0.45f, 1f), Shader.TileMode.CLAMP)
     c.drawRect(0f, 0f, w, h, p)
 
     val sx = w / 390f
@@ -113,7 +118,7 @@ private fun drawScene(c: Canvas, w: Float, h: Float) {
             cubicTo(50 * sx, (y - amp) * sy, 120 * sx, (y + amp) * sy, 195 * sx, y * sy)
             cubicTo(270 * sx, (y - amp) * sy, 340 * sx, (y - amp) * sy, 410 * sx, y * sy)
         }
-        line.alpha = (alpha * 255).toInt()
+        line.alpha = (alpha * (if (dark) 255 else 190)).toInt()
         line.strokeWidth = width * sx
         c.drawPath(path, line)
     }

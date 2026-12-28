@@ -30,12 +30,37 @@ sealed interface Phase {
         val fraction: Float get() = if (totalBytes <= 0) 0f else (bytes.toDouble() / totalBytes).toFloat().coerceIn(0f, 1f)
     }
 
-    data class Done(val kind: Kind, val side: Side, val verifiedFiles: Int, val totalFiles: Int, val app: WaApp, val savedTo: String? = null) : Phase
+    data class Done(
+        val kind: Kind,
+        val side: Side,
+        val verifiedFiles: Int,
+        val totalFiles: Int,
+        val app: WaApp,
+        val savedTo: String? = null,
+        val details: TransferDetails? = null,
+    ) : Phase
 
     data class Failed(val message: String, val detail: String? = null) : Phase
 }
 
 data class Summary(val app: WaApp, val totalBytes: Long, val fileCount: Int)
+
+/** What "Check details" shows once a move is finished. */
+data class TransferDetails(
+    val via: String,
+    val streams: Int,
+    val bytes: Long,
+    val files: Int,
+    val durationMs: Long,
+    val rootHash: String,
+    val encrypted: Boolean,
+    val parts: Int = 1,
+) {
+    val bytesPerSecond: Double get() = if (durationMs <= 0) 0.0 else bytes * 1000.0 / durationMs
+}
+
+@Serializable
+data class Start(val streams: Int)
 
 @Serializable
 data class Hello(val appPackage: String, val totalBytes: Long, val fileCount: Int)

@@ -67,7 +67,8 @@ object DriveEngine {
                 val baseName = if (gzip) "whatsapp_backup.tar.gz" else "whatsapp_backup.tar"
 
                 service.forceStop(app.packageName)
-                TransferService.start(context)
+                TransferService.start(context, "Saving to your drive")
+                val startedAt = android.os.SystemClock.elapsedRealtime()
                 val progress = TransferEngine.ProgressTracker(Kind.DRIVE_SAVE, Side.SENDER, scan.totalBytes, scan.fileCount, "To your drive")
                 val pipe = TransferEngine.bigPipe()
                 val started = CompletableDeferred<Unit>()
@@ -117,7 +118,12 @@ object DriveEngine {
                 writeText(context, dir, "RESTORE_INSTRUCTIONS.txt", RestoreGuide.text(app, splitter.partNames, gzip))
 
                 TransferService.stop(context)
-                TransferEngine.publish(Phase.Done(Kind.DRIVE_SAVE, Side.SENDER, manifest.fileCount, manifest.fileCount, app, dir.name))
+                TransferEngine.publish(
+                    Phase.Done(
+                        Kind.DRIVE_SAVE, Side.SENDER, manifest.fileCount, manifest.fileCount, app, dir.name,
+                        TransferDetails("To your drive", 1, manifest.totalBytes, manifest.fileCount, android.os.SystemClock.elapsedRealtime() - startedAt, manifest.rootHash, encrypted = false, parts = splitter.partNames.size),
+                    ),
+                )
             } catch (e: Throwable) {
                 TransferEngine.fail(driveMessage(e), e.message)
             }
@@ -142,7 +148,8 @@ object DriveEngine {
                 val parts = info.parts.map { name -> dir.findFile(name) ?: return@launch TransferEngine.fail("Part \"$name\" is missing from the backup folder.") }
 
                 val service = ShizukuGate.service()
-                TransferService.start(context)
+                TransferService.start(context, "Restoring your chats")
+                val startedAt = android.os.SystemClock.elapsedRealtime()
                 val progress = TransferEngine.ProgressTracker(Kind.DRIVE_RESTORE, Side.RECEIVER, info.totalBytes, info.fileCount, "From your drive")
                 val pipe = TransferEngine.bigPipe()
                 val started = CompletableDeferred<Unit>()
@@ -178,7 +185,12 @@ object DriveEngine {
                 val report = extraction.await()
                 TransferService.stop(context)
                 if (report.ok && report.expectedRoot == info.rootHash) {
-                    TransferEngine.publish(Phase.Done(Kind.DRIVE_RESTORE, Side.RECEIVER, report.verifiedFiles, report.totalFiles, app))
+                    TransferEngine.publish(
+                        Phase.Done(
+                            Kind.DRIVE_RESTORE, Side.RECEIVER, report.verifiedFiles, report.totalFiles, app,
+                            details = TransferDetails("From your drive", 1, info.totalBytes, report.verifiedFiles, android.os.SystemClock.elapsedRealtime() - startedAt, report.actualRoot, encrypted = false, parts = info.parts.size),
+                        ),
+                    )
                 } else {
                     TransferEngine.fail("Some files in the backup are damaged, so nothing was changed on this phone.", report.error)
                 }
