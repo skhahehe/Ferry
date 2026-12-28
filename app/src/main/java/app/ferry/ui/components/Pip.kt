@@ -47,9 +47,14 @@ fun Pip(size: Dp, modifier: Modifier = Modifier) {
                 }
                 val hullBrush = Brush.verticalGradient(listOf(Color(0xFFFFB27A), Color(0xFFFF7A3D)), 76 * k, 110 * k)
                 val face = Color(0xFF2A0E00)
+                // A faint outline keeps the pale sails visible on the light theme's pale water.
+                val outline = androidx.compose.ui.graphics.drawscope.Stroke(1.6f * k, join = androidx.compose.ui.graphics.StrokeJoin.Round)
+                val outlineColor = Color(0x33062530)
                 onDrawBehind {
                     drawPath(sail1, Color(0xFFF6F1E6))
                     drawPath(sail2, Color(0xFFCDEFE3))
+                    drawPath(sail1, outlineColor, style = outline)
+                    drawPath(sail2, outlineColor, style = outline)
                     drawPath(hull, hullBrush)
                     drawRoundRect(face, Offset(44 * k, 84 * k), Size(6 * k, 9 * k), CornerRadius(3 * k))
                     drawRoundRect(face, Offset(70 * k, 84 * k), Size(6 * k, 9 * k), CornerRadius(3 * k))
