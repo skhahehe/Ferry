@@ -28,10 +28,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
-import com.google.mlkit.vision.barcode.BarcodeScannerOptions
-import com.google.mlkit.vision.barcode.BarcodeScanning
-import com.google.mlkit.vision.barcode.common.Barcode
-import com.google.mlkit.vision.common.InputImage
+import app.ferry.core.QrDecoder
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
@@ -75,8 +72,10 @@ fun QrScanner(onScanned: (String) -> Boolean, torch: Boolean, modifier: Modifier
 
     DisposableEffect(lifecycle) {
         val providerFuture = ProcessCameraProvider.getInstance(context)
-        val scanner = BarcodeScanning.getClient(BarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_QR_CODE).build())
-        var done = false
+        val decoder = QrDecoder()
+        val done = java.util.concurrent.atomic.AtomicBoolean(false)
+        val main = ContextCompat.getMainExecutor(context)
+        var luma = ByteArray(0)
         providerFuture.addListener({
             val provider = providerFuture.get()
             val preview = Preview.Builder().build().also { it.setSurfaceProvider(previewView.surfaceProvider) }
@@ -89,21 +88,25 @@ fun QrScanner(onScanned: (String) -> Boolean, torch: Boolean, modifier: Modifier
                 .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
                 .build()
             analysis.setAnalyzer(executor) { proxy ->
-                val media = proxy.image
-                if (media == null || done) { proxy.close(); return@setAnalyzer }
-                scanner.process(InputImage.fromMediaImage(media, proxy.imageInfo.rotationDegrees))
-                    .addOnSuccessListener { codes ->
-                        val text = codes.firstOrNull()?.rawValue
-                        if (text != null && !done && callback(text)) done = true
-                    }
-                    .addOnCompleteListener { proxy.close() }
+                try {
+                    if (done.get()) return@setAnalyzer
+                    // The Y (brightness) plane is all a QR reader needs.
+                    val plane = proxy.planes[0]
+                    val buffer = plane.buffer.duplicate().apply { rewind() }
+                    if (luma.size != buffer.remaining()) luma = ByteArray(buffer.remaining())
+                    buffer.get(luma)
+                    val rows = luma.size / plane.rowStride.coerceAtLeast(1)
+                    val text = decoder.decode(luma, plane.rowStride, proxy.width, minOf(proxy.height, rows))
+                    if (text != null) main.execute { if (!done.get() && callback(text)) done.set(true) }
+                } finally {
+                    proxy.close()
+                }
             }
             provider.unbindAll()
             cameraHolder[0] = provider.bindToLifecycle(lifecycle, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis)
         }, ContextCompat.getMainExecutor(context))
         onDispose {
             runCatching { providerFuture.get().unbindAll() }
-            scanner.close()
         }
     }
     DisposableEffect(torch) {
