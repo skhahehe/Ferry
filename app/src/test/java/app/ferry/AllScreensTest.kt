@@ -79,6 +79,7 @@ class AllScreensTest {
 
     // ── Old phone ──
     @Test fun scanDark() = shoot("scan", true) { ScanScreen({}, { false }, { false }) }
+    @Test fun scanLight() = shoot("scan", false) { ScanScreen({}, { false }, { false }) }
     @Test fun connectingLight() = shoot("connecting", false) { ConnectingScreen("Making a direct link…") {} }
 
     private val summary = Summary(WaApp.WHATSAPP, 6_249_000_000, 12410)

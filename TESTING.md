@@ -79,3 +79,15 @@ should show an error and its WhatsApp folder should be untouched.
 **One real phone plus an emulator** also works: make the real phone the *new* phone (it needs
 Shizuku and WhatsApp installed, not opened), get its pairing link onto your Mac (any way you like),
 and paste it into the emulator. Emulators can connect out to phones on your Wi‑Fi.
+
+## Change notes
+
+### Scanner text readable in the light theme
+
+- **What changed:** on the scanner screen (Home › Send), "Point at the code on your new phone" and
+  the hint under it are now always white (`ScanScreen` in `Pairing.kt`). A light-theme screenshot
+  test, `scanLight`, was added next to `scanDark`.
+- **Why:** the camera behind that text is dimmed in both themes, but the text used the theme's
+  colours. In the light theme that put dark text on a dark background. Only the dark theme had a
+  screenshot, so the tests didn't show it.
+- **To check:** Settings › light theme, then Home › Send. Both lines should be easy to read.
