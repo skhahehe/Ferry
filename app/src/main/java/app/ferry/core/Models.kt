@@ -7,10 +7,13 @@ import java.security.MessageDigest
 /** Which WhatsApp we're working with, and where Android keeps its files. */
 enum class WaApp(val packageName: String, val folderName: String, val label: String) {
     WHATSAPP("com.whatsapp", "WhatsApp", "WhatsApp"),
-    BUSINESS("com.whatsapp.w4b", "WhatsApp Business", "WA Business");
+    BUSINESS("com.whatsapp.w4b", "WhatsApp Business", "WA Business"),
+    /** Dummy data in Ferry's own storage, for demo mode in test builds. Not a real app. */
+    DEMO("app.ferry.demo", "Demo", "Demo");
 
     /** Parent of the WhatsApp folder, e.g. /storage/emulated/0/Android/media/com.whatsapp */
-    val mediaParent: String get() = "/storage/emulated/0/Android/media/$packageName"
+    val mediaParent: String get() =
+        if (this == DEMO) "/storage/emulated/0/Android/data/app.ferry/files/demo" else "/storage/emulated/0/Android/media/$packageName"
     val rootPath: String get() = "$mediaParent/$folderName"
 
     companion object {

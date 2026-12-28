@@ -77,6 +77,11 @@ fun ColumnScope.SetupContent(shizuku: ShizukuState) {
         Spacer(Modifier.width(12.dp))
         Text("Ferry only reads WhatsApp's folder, and lets go when you close the app.", style = Type.BodyMuted)
     }
+    if (app.ferry.BuildConfig.DEBUG && !allowed) {
+        androidx.compose.material3.TextButton(onClick = { app.ferry.transfer.Demo.turn(true) }) {
+            Text("Use demo mode instead (test build)", style = Type.Caption.copy(color = Ferry.Peach))
+        }
+    }
 }
 
 /** A tick in a checklist means done. Otherwise the next action, as a small white button. */

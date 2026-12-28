@@ -8,6 +8,30 @@ include three helpers for this:
 
 Release builds don't include any of this.
 
+## Demo mode: two real phones, nothing but Ferry
+
+The quickest way to see Ferry work and to measure real speed. No Shizuku, no WhatsApp and no
+computer: dummy files move from one phone to the other through the real pairing, Wi‑Fi Direct,
+encryption and file checks.
+
+1. Install the debug APK on both phones.
+2. **Both phones:** on the "Give Ferry the key" page tap **Use demo mode instead (test build)**,
+   or turn on Settings › **Demo mode**.
+3. **Old phone:** Settings › Demo mode › pick 250 MB, 1 GB or 4 GB, and wait for "ready to send".
+4. **New phone:** Home › Receive. **Old phone:** Home › Send, scan the code, check the two words, start.
+5. When both say *All moved*, open **Check details** for the time, average speed and connection used.
+
+Good to know:
+- Use 1 GB or more for speed tests: short moves are mostly start-up time.
+- Tapping Receive clears the dummy chats on that phone, so you can run it again and again.
+- Dummy data lives in Ferry's own folder. WhatsApp's folder is never read or written, and a phone in
+  demo mode refuses to pair with one that isn't.
+- With real chats the files also pass through Shizuku, which demo mode skips, so real moves may be
+  a little slower.
+
+**Why it was added:** a real test needed Shizuku and WhatsApp set up on both phones, which made
+trying Ferry, or timing it on real hardware, slow to arrange.
+
 ## One-time setup
 
 1. **Two emulators.** In Android Studio › Device Manager, create two virtual devices

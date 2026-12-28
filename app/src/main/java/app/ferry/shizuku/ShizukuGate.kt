@@ -8,6 +8,8 @@ import android.os.IBinder
 import app.ferry.BuildConfig
 import app.ferry.core.Envelope
 import app.ferry.core.FerryJson
+import app.ferry.transfer.Demo
+import app.ferry.transfer.DemoService
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -60,6 +62,7 @@ object ShizukuGate {
 
     fun refresh() {
         _state.value = when {
+            Demo.on -> ShizukuState.READY // nothing to unlock: the dummy chats are Ferry's own files
             !isInstalled() -> ShizukuState.NOT_INSTALLED
             !Shizuku.pingBinder() -> ShizukuState.NOT_RUNNING
             Shizuku.isPreV11() -> ShizukuState.NOT_RUNNING
@@ -90,6 +93,7 @@ object ShizukuGate {
 
     /** Binds the shell-side service if needed. Throws if Shizuku isn't ready. */
     suspend fun service(): IBackupService {
+        if (Demo.on) return DemoService()
         service?.let { if (it.asBinder().pingBinder()) return it }
         refresh()
         check(_state.value == ShizukuState.READY) { "Shizuku isn't connected. Open Shizuku and start it, then try again." }

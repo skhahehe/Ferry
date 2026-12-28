@@ -25,7 +25,9 @@ data class PreflightResult(
     /** Plain words for the first thing that's wrong, or null if all good. */
     val problem: String?
         get() = when {
+            !installed && (app == WaApp.DEMO || Demo.on) -> "One phone is in demo mode and the other isn't. Set both the same in Ferry's Settings."
             !installed -> "${app.label} isn't installed on this phone yet. Install it, but don't open it."
+            hasExistingChats && app == WaApp.DEMO -> "This phone already has dummy chats. Delete them in Settings › Demo mode."
             hasExistingChats -> "${app.label} has already been opened here and started fresh. Clear its storage in Settings › Apps, then try again."
             !enoughSpace -> "This phone needs ${formatBytes(neededBytes!! - freeBytes)} more free space."
             else -> null
@@ -35,7 +37,8 @@ data class PreflightResult(
 object Preflight {
     const val HEADROOM = 512L * 1024 * 1024
 
-    fun isInstalled(context: Context, app: WaApp): Boolean = try {
+    /** In demo mode the dummy data is the only thing Ferry will move, and only then: it never mixes with real chats. */
+    fun isInstalled(context: Context, app: WaApp): Boolean = if (Demo.on || app == WaApp.DEMO) Demo.on && app == WaApp.DEMO else try {
         context.packageManager.getPackageInfo(app.packageName, 0); true
     } catch (_: PackageManager.NameNotFoundException) {
         false

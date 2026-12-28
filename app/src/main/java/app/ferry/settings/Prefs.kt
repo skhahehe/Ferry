@@ -29,6 +29,8 @@ object Prefs {
     var dataStreams by mutableIntStateOf(3); private set
     /** Try the same Wi‑Fi network before making a Wi‑Fi Direct link. */
     var preferSameWifi by mutableStateOf(false); private set
+    /** Test builds only: move dummy data instead of WhatsApp. Read it through Demo.on. */
+    var demoMode by mutableStateOf(false); private set
 
     fun init(context: Context) {
         sp = context.getSharedPreferences("ferry_settings", Context.MODE_PRIVATE)
@@ -40,6 +42,7 @@ object Prefs {
         developerMode = sp.getBoolean("developer", false)
         dataStreams = sp.getInt("streams", 3).coerceIn(1, 4)
         preferSameWifi = sp.getBoolean("preferLan", false)
+        demoMode = sp.getBoolean("demo", false)
     }
 
     fun saveTheme(v: ThemeChoice) { theme = v; sp.edit().putString("theme", v.name).apply() }
@@ -50,4 +53,5 @@ object Prefs {
     fun saveDeveloperMode(v: Boolean) { developerMode = v; sp.edit().putBoolean("developer", v).apply() }
     fun saveDataStreams(v: Int) { dataStreams = v.coerceIn(1, 4); sp.edit().putInt("streams", dataStreams).apply() }
     fun savePreferSameWifi(v: Boolean) { preferSameWifi = v; sp.edit().putBoolean("preferLan", v).apply() }
+    fun saveDemoMode(v: Boolean) { demoMode = v; sp.edit().putBoolean("demo", v).apply() }
 }

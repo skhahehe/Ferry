@@ -205,7 +205,7 @@ fun ReceiveScreen(listening: Phase.Listening?, preflight: PreflightResult?, onBa
                 Text("Checking this phone…", style = Type.Row)
             } else {
                 Text(if (preflight.problem == null) "This phone is ready" else "One thing first", style = Type.Row)
-                CheckLine(preflight.installed && !preflight.hasExistingChats, if (preflight.installed) "${preflight.app.label} installed, not opened yet" else "${preflight.app.label} needs installing")
+                CheckLine(preflight.installed && !preflight.hasExistingChats, if (app.ferry.transfer.Demo.on) "Demo mode is on" else if (preflight.installed) "${preflight.app.label} installed, not opened yet" else "${preflight.app.label} needs installing")
                 CheckLine(true, "${formatBytes(preflight.freeBytes)} free")
                 if (preflight.problem != null) Text(preflight.problem!!, style = Type.Caption.copy(color = Ferry.Peach))
             }
