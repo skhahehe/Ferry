@@ -279,10 +279,9 @@ private val LICENSES = listOf(
     "Shizuku API" to "Apache License 2.0",
     "Bouncy Castle" to "MIT-style Bouncy Castle License",
     "Apache Commons Compress" to "Apache License 2.0",
-    "ZXing" to "Apache License 2.0",
+    "ZXing (QR codes)" to "Apache License 2.0",
     "Android Jetpack, Compose, CameraX" to "Apache License 2.0",
     "Kotlin, kotlinx.coroutines, kotlinx.serialization" to "Apache License 2.0",
-    "ML Kit barcode scanning" to "Google ML Kit Terms of Service",
 )
 
 private fun open(context: Context, url: String) {
