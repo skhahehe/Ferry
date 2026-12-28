@@ -43,7 +43,7 @@ pub fn decrypt_all(key: &[u8], data: &[u8]) -> Option<Vec<u8>> {
     }
     let mut out = data.to_vec();
     let mut dec = CbcDec::new(GenericArray::from_slice(key), &ZERO_IV.into());
-    for block in out.chunks_exact_mut(16) {
+    for block in out.as_chunks_mut::<16>().0 {
         dec.decrypt_block_mut(GenericArray::from_mut_slice(block));
     }
     if let Some(&pad) = out.last() {
@@ -109,7 +109,7 @@ impl<R: Read> Read for DecryptReader<R> {
             if whole != filled {
                 return Err(io::Error::new(io::ErrorKind::InvalidData, "encrypted file isn't a whole number of blocks"));
             }
-            for block in self.buf[..whole].chunks_exact_mut(16) {
+            for block in self.buf[..whole].as_chunks_mut::<16>().0 {
                 self.dec.decrypt_block_mut(GenericArray::from_mut_slice(block));
             }
             self.pos = 0;
@@ -145,7 +145,7 @@ impl<W: Write> EncryptWriter<W> {
 
     fn flush_blocks(&mut self) -> io::Result<()> {
         let whole = self.pending.len() - self.pending.len() % 16;
-        for block in self.pending[..whole].chunks_exact_mut(16) {
+        for block in self.pending[..whole].as_chunks_mut::<16>().0 {
             self.enc.encrypt_block_mut(GenericArray::from_mut_slice(block));
         }
         self.inner.write_all(&self.pending[..whole])?;

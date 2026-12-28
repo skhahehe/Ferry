@@ -2,7 +2,7 @@
 name = "ferry-core"
 version = "0.1.0"
 edition = "2021"
-license = "MIT"
+license = "GPL-3.0-only"
 description = "Ferry's engine for iPhone WhatsApp backups: make, unlock, archive and restore"
 publish = false
 
