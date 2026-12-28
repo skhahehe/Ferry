@@ -1,0 +1,10 @@
+# Every change needs a review from a code owner before it can merge
+# (once "Require review from Code Owners" is on for main).
+# Add trusted maintainers after the owner, e.g.:  * @skhahehe @maintainer-name
+*       @skhahehe
+
+# Security-sensitive code: pairing, encryption, archive extraction, the shell-side service, iPhone crypto.
+/app/src/main/java/app/ferry/net/      @skhahehe
+/app/src/main/java/app/ferry/core/     @skhahehe
+/app/src/main/java/app/ferry/shizuku/  @skhahehe
+/core-rs/                              @skhahehe
